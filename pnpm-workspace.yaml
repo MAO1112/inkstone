@@ -1,0 +1,4 @@
+# pnpm 11 settings live here (the package.json "pnpm" field is no longer read).
+allowBuilds:
+  electron: true
+  esbuild: true
