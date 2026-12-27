@@ -4,11 +4,11 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const chromePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const url = process.env.INKSTORE_URL || 'http://127.0.0.1:17581/';
-const shotsDir = process.env.INKSTORE_SHOTS || path.join(process.cwd(), 'shots');
+const url = process.env.INKSTONE_URL || 'http://127.0.0.1:17581/';
+const shotsDir = process.env.INKSTONE_SHOTS || path.join(process.cwd(), 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstore-puppeteer-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstone-puppeteer-'));
 const browser = await puppeteer.launch({
   executablePath: chromePath,
   headless: true,
@@ -52,7 +52,7 @@ async function clickByText(selector, text) {
 try {
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
   await page.waitForSelector('.app', { timeout: 20000 });
-  await page.waitForSelector('.inkstore-editor', { timeout: 20000 });
+  await page.waitForSelector('.inkstone-editor', { timeout: 20000 });
   await page.waitForSelector('.ai-panel', { timeout: 20000 });
   await new Promise((resolve) => setTimeout(resolve, 700));
   await shot('00-start.png');
@@ -62,10 +62,10 @@ try {
   await page.waitForSelector('.tree-row', { timeout: 20000 });
   const clicked = await clickByText('.tree-row', 'welcome.md');
   console.log(`clicked welcome.md: ${clicked}`);
-  await page.waitForSelector('.inkstore-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
+  await page.waitForSelector('.inkstone-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
   await page.waitForFunction(
     () => {
-      const el = document.querySelector('.inkstore-editor .vditor-ir > .vditor-reset');
+      const el = document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset');
       return !!el && (el.textContent || '').includes('把注意力');
     },
     { timeout: 20000 }

@@ -3,10 +3,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
-const { startInkStoreServer } = require('../server/server');
+const { startInkStoneServer } = require('../server/server');
 
-const APP_NAME = 'inkstore';
-const APP_ID = 'com.inkstore.desktop';
+const APP_NAME = 'inkstone';
+const APP_ID = 'com.inkstone.desktop';
 
 app.setName(APP_NAME);
 app.setAppUserModelId(APP_ID);
@@ -23,14 +23,14 @@ function readCliOption(name) {
 
 // Optional overrides make the packaged app usable with an isolated profile
 // and workspace (the smoke test and portable setups use these).
-const dataDirOverride = process.env.INKSTORE_DATA_DIR || readCliOption('--data-dir');
+const dataDirOverride = process.env.INKSTONE_DATA_DIR || readCliOption('--data-dir');
 if (dataDirOverride) {
   const resolved = path.resolve(dataDirOverride);
   fs.mkdirSync(resolved, { recursive: true });
   app.setPath('userData', resolved);
 }
 const workspaceOverride =
-  process.env.INKSTORE_WORKSPACE || readCliOption('--workspace');
+  process.env.INKSTONE_WORKSPACE || readCliOption('--workspace');
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -286,9 +286,9 @@ async function bootstrap() {
   const dataDir = app.getPath('userData');
   const defaultWorkspace = workspaceOverride
     ? path.resolve(workspaceOverride)
-    : path.join(app.getPath('documents'), 'inkstore');
+    : path.join(app.getPath('documents'), 'inkstone');
 
-  serverHandle = await startInkStoreServer({
+  serverHandle = await startInkStoneServer({
     appRoot,
     dataDir,
     defaultWorkspace,
@@ -312,7 +312,7 @@ app.whenReady().then(async () => {
     await bootstrap();
   } catch (error) {
     dialog.showErrorBox(
-      'inkstore 无法启动',
+      'inkstone 无法启动',
       error instanceof Error ? error.message : String(error)
     );
     app.quit();

@@ -654,8 +654,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
             const href =
               element.getAttribute?.('href') || (element.textContent || '').trim();
             if (!href || !/^(https?:|mailto:)/i.test(href)) return;
-            if (window.inkstore?.isDesktop) {
-              void window.inkstore.openExternal(href);
+            if (window.inkstone?.isDesktop) {
+              void window.inkstone.openExternal(href);
             } else {
               window.open(href, '_blank', 'noopener,noreferrer');
             }
@@ -859,7 +859,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
   return (
     <>
-      <div className="inkstore-editor" ref={containerRef} />
+      <div className="inkstone-editor" ref={containerRef} />
       {ghost
         ? createPortal(
             <div

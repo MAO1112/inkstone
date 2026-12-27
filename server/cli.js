@@ -4,7 +4,7 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-const { startInkStoreServer } = require('./server');
+const { startInkStoneServer } = require('./server');
 
 function parseArgs(argv) {
   const result = { open: false };
@@ -29,13 +29,13 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`inkstore — 本地 Markdown 编辑器
+  console.log(`inkstone — 本地 Markdown 编辑器
 
 用法：
   node server/cli.js [选项]
 
 选项：
-  --port <端口>        监听端口（默认 17580，也可用环境变量 INKSTORE_PORT）
+  --port <端口>        监听端口（默认 17580，也可用环境变量 INKSTONE_PORT）
   --host <地址>        监听地址（默认 127.0.0.1）
   --data-dir <目录>    配置与 API Key 存放目录
   --workspace <目录>   默认工作区目录
@@ -72,18 +72,18 @@ async function main() {
     printHelp();
     return;
   }
-  const port = Number.isInteger(args.port) ? args.port : Number(process.env.INKSTORE_PORT) || undefined;
-  const server = await startInkStoreServer({
+  const port = Number.isInteger(args.port) ? args.port : Number(process.env.INKSTONE_PORT) || undefined;
+  const server = await startInkStoneServer({
     appRoot: path.resolve(__dirname, '..'),
     port,
-    host: args.host || process.env.INKSTORE_HOST || '127.0.0.1',
+    host: args.host || process.env.INKSTONE_HOST || '127.0.0.1',
     dataDir: args.dataDir,
     defaultWorkspace: args.workspace,
     isDesktop: false,
   });
 
   console.log('');
-  console.log('  inkstore');
+  console.log('  inkstone');
   console.log(`  浏览器界面  ${server.url}/`);
   console.log(`  工作区      ${server.state.settings.workspace.path}`);
   console.log(`  配置文件    ${path.join(server.dataDir, 'config.json')}`);
@@ -108,6 +108,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error('[inkstore] 启动失败：', error && error.message ? error.message : error);
+  console.error('[inkstone] 启动失败：', error && error.message ? error.message : error);
   process.exitCode = 1;
 });

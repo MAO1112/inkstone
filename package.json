@@ -1,6 +1,6 @@
 {
-  "name": "inkstore",
-  "productName": "inkstore",
+  "name": "inkstone",
+  "productName": "inkstone",
   "version": "1.0.0",
   "private": true,
   "description": "墨水铺进纸面——一款像 Typora 一样安静的本地 Markdown 编辑器，带 DeepSeek AI 自动补全。",

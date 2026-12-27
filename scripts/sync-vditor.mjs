@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const vditorRoot = path.join(root, 'node_modules', 'vditor');
 const src = path.join(vditorRoot, 'dist');
 const dest = path.join(root, 'public', 'vditor', 'dist');
-const marker = path.join(dest, '.inkstore-vditor-version');
+const marker = path.join(dest, '.inkstone-vditor-version');
 
 if (!fs.existsSync(src)) {
   console.error('vditor is not installed. Run `pnpm install` first.');

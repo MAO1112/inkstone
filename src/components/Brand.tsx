@@ -31,11 +31,11 @@ export function InkDrop({ size = 20, className }: InkDropProps) {
 
 export function Brand() {
   return (
-    <div className="brand" aria-label="inkstore">
+    <div className="brand" aria-label="inkstone">
       <span className="brand-glyph">
         <InkDrop size={17} />
       </span>
-      <span className="brand-word">inkstore</span>
+      <span className="brand-word">inkstone</span>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function BrandHero() {
       <span className="brand-hero-glyph">
         <InkDrop size={42} />
       </span>
-      <span className="brand-hero-word">inkstore</span>
+      <span className="brand-hero-word">inkstone</span>
     </div>
   );
 }

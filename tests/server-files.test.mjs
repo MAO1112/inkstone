@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const files = require('../server/files.js');
 
 function makeWorkspace() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstore-files-test-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstone-files-test-'));
   fs.mkdirSync(path.join(root, 'notes', 'sub'), { recursive: true });
   fs.mkdirSync(path.join(root, 'notes', 'node_modules'), { recursive: true });
   fs.mkdirSync(path.join(root, 'notes', '.hidden'), { recursive: true });

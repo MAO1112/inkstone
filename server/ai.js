@@ -14,9 +14,9 @@ const RESEARCH_MAX_CHARS = 12000;
 const RESEARCH_MAX_TOKENS = 1800;
 const MODE_GENERATION_MAX_TOKENS = 4500;
 const MODE_GENERATION_SYSTEM_PROMPT = [
-  '你是 inkstore 的写作模式设计器。请根据用户描述的写作类型，生成一套完整、可直接使用的写作模式配置。',
+  '你是 inkstone 的写作模式设计器。请根据用户描述的写作类型，生成一套完整、可直接使用的写作模式配置。',
   '',
-  'inkstore 的写作模式包含两类 AI 能力：',
+  'inkstone 的写作模式包含两类 AI 能力：',
   '1. 行内续写：completion.systemPrompt 规定角色、风格和硬约束；completion.userTemplate 是发给 AI 的用户消息模板，必须包含 {{title}}、{{before}}、{{after}}、{{instruction}} 这些变量，其中 {{before}} / {{after}} 是光标前后的正文；completion.instruction 是一两句简短的续写指令。续写只输出光标处的文本，不解释、不总结、不加代码围栏。',
   '2. AI 任务：tasks 是右侧 AI 助手显示的一组可独立运行的任务。每个任务有自己的名称、说明、提示词和开关。常见例子：检查（错别字、语法、表达、逻辑）、核对（联网核查事实、数字、引语）、文笔优化（保留原意和语气，改写生硬啰嗦的句子）、资料检索（联网找背景、角度和来源），也可以是这个写作类型特有的任务，例如“评测维度检查”“引用格式检查”“风险表述检查”。',
   '',
@@ -923,7 +923,7 @@ async function generateMode({ ai, apiKey, description, signal, fetchImpl = fetch
         { role: 'system', content: MODE_GENERATION_SYSTEM_PROMPT },
         {
           role: 'user',
-          content: `请为下面的写作类型设计一个 inkstore 写作模式。\n\n写作类型描述：\n${userDescription}\n\n再次强调：只输出 JSON 对象，不要代码围栏，不要解释。`,
+          content: `请为下面的写作类型设计一个 inkstone 写作模式。\n\n写作类型描述：\n${userDescription}\n\n再次强调：只输出 JSON 对象，不要代码围栏，不要解释。`,
         },
       ],
       max_tokens: MODE_GENERATION_MAX_TOKENS,

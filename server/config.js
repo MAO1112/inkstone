@@ -18,19 +18,19 @@ const {
 } = require('./defaults');
 
 function getDefaultDataDir() {
-  if (process.env.INKSTORE_DATA_DIR) return path.resolve(process.env.INKSTORE_DATA_DIR);
+  if (process.env.INKSTONE_DATA_DIR) return path.resolve(process.env.INKSTONE_DATA_DIR);
   if (process.platform === 'win32') {
-    return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'inkstore');
+    return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'inkstone');
   }
   if (process.platform === 'darwin') {
-    return path.join(os.homedir(), 'Library', 'Application Support', 'inkstore');
+    return path.join(os.homedir(), 'Library', 'Application Support', 'inkstone');
   }
-  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'inkstore');
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'inkstone');
 }
 
 function getDefaultWorkspace() {
-  if (process.env.INKSTORE_WORKSPACE) return path.resolve(process.env.INKSTORE_WORKSPACE);
-  return path.join(os.homedir(), 'Documents', 'inkstore');
+  if (process.env.INKSTONE_WORKSPACE) return path.resolve(process.env.INKSTONE_WORKSPACE);
+  return path.join(os.homedir(), 'Documents', 'inkstone');
 }
 
 function ensureDir(dir) {

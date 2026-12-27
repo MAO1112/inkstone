@@ -1,7 +1,7 @@
-/* Vditor is wrapped by the inkstore editor shell. These overrides give it a
+/* Vditor is wrapped by the inkstone editor shell. These overrides give it a
    Typora-like paper surface while keeping the widget's editing behaviour. */
 
-.inkstore-editor {
+.inkstone-editor {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -10,7 +10,7 @@
   background: var(--paper);
 }
 
-.inkstore-editor .vditor {
+.inkstone-editor .vditor {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -23,16 +23,16 @@
   font-family: var(--font-editor) !important;
 }
 
-.inkstore-editor .vditor-toolbar,
-.inkstore-editor .vditor-counter,
-.inkstore-editor .vditor-resize,
-.inkstore-editor .vditor-panel,
-.inkstore-editor .vditor-panel--none,
-.inkstore-editor .vditor-tip {
+.inkstone-editor .vditor-toolbar,
+.inkstone-editor .vditor-counter,
+.inkstone-editor .vditor-resize,
+.inkstone-editor .vditor-panel,
+.inkstone-editor .vditor-panel--none,
+.inkstone-editor .vditor-tip {
   display: none !important;
 }
 
-.inkstore-editor .vditor-content {
+.inkstone-editor .vditor-content {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -41,16 +41,16 @@
   padding: 0 !important;
 }
 
-.inkstore-editor .vditor-ir,
-.inkstore-editor .vditor-wysiwyg,
-.inkstore-editor .vditor-sv {
+.inkstone-editor .vditor-ir,
+.inkstone-editor .vditor-wysiwyg,
+.inkstone-editor .vditor-sv {
   height: 100%;
   padding: 0 !important;
   background: transparent !important;
 }
 
-.inkstore-editor .vditor-ir > .vditor-reset,
-.inkstore-editor .vditor-wysiwyg > .vditor-reset {
+.inkstone-editor .vditor-ir > .vditor-reset,
+.inkstone-editor .vditor-wysiwyg > .vditor-reset {
   width: 100%;
   max-width: var(--content-width);
   min-height: 100%;
@@ -66,40 +66,40 @@
   box-sizing: border-box;
 }
 
-.inkstore-editor .vditor-reset {
+.inkstone-editor .vditor-reset {
   color: var(--text);
 }
 
-.inkstore-editor .vditor-reset[placeholder]:empty::before {
+.inkstone-editor .vditor-reset[placeholder]:empty::before {
   color: var(--muted);
   opacity: 0.78;
 }
 
-.inkstore-editor .vditor-reset ::selection {
+.inkstone-editor .vditor-reset ::selection {
   background: var(--selection);
 }
 
-.inkstore-editor .vditor-reset > :first-child {
+.inkstone-editor .vditor-reset > :first-child {
   margin-top: 0 !important;
 }
 
-.inkstore-editor .vditor-reset p {
+.inkstone-editor .vditor-reset p {
   margin: 0 0 1em;
 }
 
-.inkstore-editor .vditor-reset h1,
-.inkstore-editor .vditor-reset h2,
-.inkstore-editor .vditor-reset h3,
-.inkstore-editor .vditor-reset h4,
-.inkstore-editor .vditor-reset h5,
-.inkstore-editor .vditor-reset h6 {
+.inkstone-editor .vditor-reset h1,
+.inkstone-editor .vditor-reset h2,
+.inkstone-editor .vditor-reset h3,
+.inkstone-editor .vditor-reset h4,
+.inkstone-editor .vditor-reset h5,
+.inkstone-editor .vditor-reset h6 {
   color: var(--text);
   font-family: var(--font-editor);
   line-height: 1.35;
   letter-spacing: -0.015em;
 }
 
-.inkstore-editor .vditor-reset h1 {
+.inkstone-editor .vditor-reset h1 {
   margin: 1.45em 0 0.65em;
   padding-bottom: 0.25em;
   border-bottom: 1px solid var(--border);
@@ -107,7 +107,7 @@
   font-weight: 660;
 }
 
-.inkstore-editor .vditor-reset h2 {
+.inkstone-editor .vditor-reset h2 {
   margin: 1.35em 0 0.58em;
   padding-bottom: 0.2em;
   border-bottom: 1px solid var(--border);
@@ -115,42 +115,42 @@
   font-weight: 650;
 }
 
-.inkstore-editor .vditor-reset h3 {
+.inkstone-editor .vditor-reset h3 {
   margin: 1.25em 0 0.45em;
   font-size: 1.22em;
   font-weight: 650;
 }
 
-.inkstore-editor .vditor-reset h4 {
+.inkstone-editor .vditor-reset h4 {
   margin: 1.15em 0 0.35em;
   font-size: 1.06em;
   font-weight: 650;
 }
 
-.inkstore-editor .vditor-reset h5,
-.inkstore-editor .vditor-reset h6 {
+.inkstone-editor .vditor-reset h5,
+.inkstone-editor .vditor-reset h6 {
   margin: 1.1em 0 0.3em;
   color: var(--muted);
   font-size: 0.98em;
   font-weight: 650;
 }
 
-.inkstore-editor .vditor-reset strong {
+.inkstone-editor .vditor-reset strong {
   font-weight: 650;
 }
 
-.inkstore-editor .vditor-reset a {
+.inkstone-editor .vditor-reset a {
   color: var(--accent);
   text-decoration-color: var(--accent);
   text-underline-offset: 3px;
 }
 
-.inkstore-editor .vditor-reset a:hover {
+.inkstone-editor .vditor-reset a:hover {
   color: var(--accent);
   filter: brightness(1.1);
 }
 
-.inkstore-editor .vditor-reset blockquote {
+.inkstone-editor .vditor-reset blockquote {
   margin: 1.1em 0;
   padding: 0.1em 0 0.1em 1.05em;
   border-left: 3px solid var(--accent);
@@ -158,32 +158,32 @@
   background: transparent;
 }
 
-.inkstore-editor .vditor-reset blockquote p {
+.inkstone-editor .vditor-reset blockquote p {
   margin: 0.45em 0;
 }
 
-.inkstore-editor .vditor-reset ul,
-.inkstore-editor .vditor-reset ol {
+.inkstone-editor .vditor-reset ul,
+.inkstone-editor .vditor-reset ol {
   margin: 0.7em 0;
   padding-left: 1.55em;
 }
 
-.inkstore-editor .vditor-reset li {
+.inkstone-editor .vditor-reset li {
   margin: 0.22em 0;
 }
 
-.inkstore-editor .vditor-reset li > p {
+.inkstone-editor .vditor-reset li > p {
   margin: 0.35em 0;
 }
 
-.inkstore-editor .vditor-reset hr {
+.inkstone-editor .vditor-reset hr {
   margin: 2.1em 0;
   border: none;
   border-top: 1px solid var(--border);
 }
 
-.inkstore-editor .vditor-reset :not(pre) > code,
-.inkstore-editor .vditor-ir__marker--code {
+.inkstone-editor .vditor-reset :not(pre) > code,
+.inkstone-editor .vditor-ir__marker--code {
   padding: 0.14em 0.36em;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -193,7 +193,7 @@
   font-size: 0.87em;
 }
 
-.inkstore-editor .vditor-reset pre {
+.inkstone-editor .vditor-reset pre {
   margin: 1.1em 0;
   padding: 14px 16px;
   overflow: auto;
@@ -206,7 +206,7 @@
   line-height: 1.65;
 }
 
-.inkstore-editor .vditor-reset pre code {
+.inkstone-editor .vditor-reset pre code {
   padding: 0;
   border: none;
   background: transparent;
@@ -215,67 +215,67 @@
   font-size: inherit;
 }
 
-.inkstore-editor .vditor-reset table {
+.inkstone-editor .vditor-reset table {
   width: 100%;
   margin: 1.15em 0;
   border-collapse: collapse;
   font-size: 0.93em;
 }
 
-.inkstore-editor .vditor-reset th,
-.inkstore-editor .vditor-reset td {
+.inkstone-editor .vditor-reset th,
+.inkstone-editor .vditor-reset td {
   padding: 8px 12px;
   border: 1px solid var(--border);
   text-align: left;
 }
 
-.inkstore-editor .vditor-reset th {
+.inkstone-editor .vditor-reset th {
   background: var(--code-bg);
   font-weight: 650;
 }
 
-.inkstore-editor .vditor-reset img {
+.inkstone-editor .vditor-reset img {
   max-width: 100%;
   border-radius: calc(var(--radius) + 1px);
 }
 
-.inkstore-editor .vditor-reset mark {
+.inkstone-editor .vditor-reset mark {
   padding: 0.05em 0.2em;
   border-radius: 3px;
   background: var(--accent-soft);
   color: var(--text);
 }
 
-.inkstore-editor .vditor-reset input[type='checkbox'] {
+.inkstone-editor .vditor-reset input[type='checkbox'] {
   accent-color: var(--accent);
 }
 
-.inkstore-editor .vditor-reset .vditor-ir__marker {
+.inkstone-editor .vditor-reset .vditor-ir__marker {
   color: var(--muted);
   font-weight: 400;
 }
 
-.inkstore-editor .vditor-reset .vditor-ir__marker--link {
+.inkstone-editor .vditor-reset .vditor-ir__marker--link {
   color: var(--muted);
 }
 
-.inkstore-editor .vditor-reset .vditor-ir__preview {
+.inkstone-editor .vditor-reset .vditor-ir__preview {
   background: transparent;
 }
 
-.inkstore-editor .vditor-ir__node--expand {
+.inkstone-editor .vditor-ir__node--expand {
   background: transparent !important;
 }
 
-.inkstore-editor .vditor-ir__preview pre {
+.inkstone-editor .vditor-ir__preview pre {
   margin: 0;
 }
 
-.inkstore-editor .vditor-sv {
+.inkstone-editor .vditor-sv {
   color: var(--text);
 }
 
-.inkstore-editor .vditor-sv textarea {
+.inkstone-editor .vditor-sv textarea {
   width: 100%;
   height: 100%;
   padding: 46px clamp(28px, 7vw, 72px) 130px;

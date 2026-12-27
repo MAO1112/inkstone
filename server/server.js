@@ -148,7 +148,7 @@ function buildErrorResponse(error, res) {
       ? '本地服务出现内部错误，请查看终端日志'
       : error.message || '请求失败';
   if (status >= 500 && !(error instanceof FileError) && !(error instanceof AiError) && !(error instanceof HttpError)) {
-    console.error('[inkstore]', error);
+    console.error('[inkstone]', error);
   }
   sendJson(res, status, { error: { code, message } });
 }
@@ -170,7 +170,7 @@ function effectiveAi(settingsAi) {
 }
 
 function authAllowed(req, token, runtimePort) {
-  const provided = req.headers['x-inkstore-token'];
+  const provided = req.headers['x-inkstone-token'];
   if (typeof provided !== 'string' || provided.length !== token.length || !crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(token))) {
     return false;
   }
@@ -179,7 +179,7 @@ function authAllowed(req, token, runtimePort) {
   return origin === `http://127.0.0.1:${runtimePort}` || origin === `http://localhost:${runtimePort}`;
 }
 
-async function startInkStoreServer(options = {}) {
+async function startInkStoneServer(options = {}) {
   const appRoot = path.resolve(options.appRoot || path.join(__dirname, '..'));
   const distDir = path.resolve(options.distDir || path.join(appRoot, 'dist'));
   const host = options.host || '127.0.0.1';
@@ -569,7 +569,7 @@ async function startInkStoreServer(options = {}) {
       headers['Cache-Control'] = 'no-store';
       try {
         let html = await fsp.readFile(filePath, 'utf8');
-        html = html.replaceAll('__INKSTORE_TOKEN__', token);
+        html = html.replaceAll('__INKSTONE_TOKEN__', token);
         const body = Buffer.from(html, 'utf8');
         headers['Content-Length'] = body.length;
         res.writeHead(200, headers);
@@ -675,6 +675,6 @@ async function startInkStoreServer(options = {}) {
 }
 
 module.exports = {
-  startInkStoreServer,
+  startInkStoneServer,
   HttpError,
 };

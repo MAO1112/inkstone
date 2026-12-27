@@ -182,10 +182,10 @@ export function applyAppearance(appearance: AppearanceSettings): void {
   root.dataset.theme = appearance.isDark ? 'dark' : 'light';
   root.style.colorScheme = appearance.isDark ? 'dark' : 'light';
 
-  let customStyle = document.getElementById('inkstore-custom-css') as HTMLStyleElement | null;
+  let customStyle = document.getElementById('inkstone-custom-css') as HTMLStyleElement | null;
   if (!customStyle) {
     customStyle = document.createElement('style');
-    customStyle.id = 'inkstore-custom-css';
+    customStyle.id = 'inkstone-custom-css';
     document.head.appendChild(customStyle);
   }
   customStyle.textContent = appearance.customCss || '';

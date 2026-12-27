@@ -329,7 +329,7 @@ export function SettingsPanel({
   const [previewResult, setPreviewResult] = useState<AiPreviewResponse | null>(null);
   const [fullscreen, setFullscreen] = useState(() => {
     try {
-      return window.localStorage.getItem('inkstore:settings-fullscreen') === '1';
+      return window.localStorage.getItem('inkstone:settings-fullscreen') === '1';
     } catch {
       return false;
     }
@@ -351,7 +351,7 @@ export function SettingsPanel({
     setFullscreen((previous) => {
       const next = !previous;
       try {
-        window.localStorage.setItem('inkstore:settings-fullscreen', next ? '1' : '0');
+        window.localStorage.setItem('inkstone:settings-fullscreen', next ? '1' : '0');
       } catch {
         // The toggle still works when storage is unavailable.
       }
@@ -843,7 +843,7 @@ export function SettingsPanel({
                   value={settings.appearance.customCss}
                   rows={8}
                   mono
-                  placeholder={'/* 例如：\n.inkstore-editor .vditor-reset h1 { letter-spacing: -0.02em; }\n*/'}
+                  placeholder={'/* 例如：\n.inkstone-editor .vditor-reset h1 { letter-spacing: -0.02em; }\n*/'}
                   onChange={(value) => updateAppearance({ customCss: value })}
                 />
               </Section>
@@ -1617,7 +1617,7 @@ export function SettingsPanel({
               </Section>
 
               <p className="settings-footnote">
-                inkstore 是一个本地工具。API Key 和配置保存在当前用户的配置目录中；AI 请求由本地服务转发到你配置的 API。
+                inkstone 是一个本地工具。API Key 和配置保存在当前用户的配置目录中；AI 请求由本地服务转发到你配置的 API。
               </p>
             </div>
           ) : null}

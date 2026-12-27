@@ -4,13 +4,13 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const chromePath = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const url = process.env.INKSTORE_URL || 'http://127.0.0.1:17581/';
+const url = process.env.INKSTONE_URL || 'http://127.0.0.1:17581/';
 const mockUrl = process.env.MOCK_URL || 'http://127.0.0.1:18999';
-const workspaceDir = process.env.INKSTORE_TEST_WORKSPACE || '';
-const shotsDir = process.env.INKSTORE_SHOTS || path.join(process.cwd(), 'shots');
+const workspaceDir = process.env.INKSTONE_TEST_WORKSPACE || '';
+const shotsDir = process.env.INKSTONE_SHOTS || path.join(process.cwd(), 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstore-ai-test-'));
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstone-ai-test-'));
 const browser = await puppeteer.launch({
   executablePath: chromePath,
   headless: true,
@@ -129,7 +129,7 @@ async function runTaskFromMenu(taskName) {
 
 async function setCaretAtEnd() {
   await page.evaluate(() => {
-    const root = document.querySelector('.inkstore-editor .vditor-ir > .vditor-reset');
+    const root = document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset');
     if (!root) throw new Error('editor root not found');
     root.focus();
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -151,16 +151,16 @@ async function setCaretAtEnd() {
 try {
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
   await page.waitForSelector('.app', { timeout: 20000 });
-  await page.waitForSelector('.inkstore-editor', { timeout: 20000 });
+  await page.waitForSelector('.inkstone-editor', { timeout: 20000 });
   await page.waitForSelector('.ai-panel', { timeout: 20000 });
 
   await page.click('button[title="显示侧边栏"]');
   await page.waitForSelector('.tree-row', { timeout: 20000 });
   const clicked = await clickByText('.tree-row', 'welcome.md');
   if (!clicked) throw new Error('welcome.md row not found');
-  await page.waitForSelector('.inkstore-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
+  await page.waitForSelector('.inkstone-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
   await page.waitForFunction(
-    () => (document.querySelector('.inkstore-editor .vditor-ir > .vditor-reset')?.textContent || '').includes('把注意力'),
+    () => (document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset')?.textContent || '').includes('把注意力'),
     { timeout: 20000 }
   );
   await page.click('button[title="隐藏侧边栏"]');
@@ -216,7 +216,7 @@ try {
   await page.keyboard.press('Tab');
   await new Promise((resolve) => setTimeout(resolve, 700));
   const editorText = await page.$eval(
-    '.inkstore-editor .vditor-ir > .vditor-reset',
+    '.inkstone-editor .vditor-ir > .vditor-reset',
     (node) => node.textContent || ''
   );
   if (!editorText.includes('这是 AI 续写测试')) throw new Error('suggestion was not inserted');
@@ -296,7 +296,7 @@ try {
   await acceptButton.click();
   await page.waitForFunction(
     () => {
-      const el = document.querySelector('.inkstore-editor .vditor-ir > .vditor-reset');
+      const el = document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset');
       return !!el && (el.textContent || '').includes('一个专注本地写作的 Markdown 编辑器');
     },
     { timeout: 10000 }

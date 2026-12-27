@@ -46,7 +46,7 @@ const server = http.createServer(async (req, res) => {
       Array.isArray(body.tools) &&
         body.tools.some((tool) => tool && tool.type === 'deepseek_web_search')
     );
-    const isModeGeneration = serialized.includes('inkstore 的写作模式设计器');
+    const isModeGeneration = serialized.includes('inkstone 的写作模式设计器');
     const isTask = serialized.includes('items 最多 8 条');
     const isReview = serialized.includes('只输出一个 JSON 对象');
     if (isTask) {
@@ -103,8 +103,8 @@ const server = http.createServer(async (req, res) => {
                 status: 'completed',
                 sources: [
                   {
-                    url: 'https://example.com/inkstore',
-                    title: 'inkstore 示例资料',
+                    url: 'https://example.com/inkstone',
+                    title: 'inkstone 示例资料',
                     snippet: '本地 Markdown 编辑器示例来源。',
                     site_name: 'Example',
                   },
@@ -117,8 +117,8 @@ const server = http.createServer(async (req, res) => {
           {
             type: 'url_citation',
             url_citation: {
-              url: 'https://example.com/inkstore',
-              title: 'inkstore 示例资料',
+              url: 'https://example.com/inkstone',
+              title: 'inkstone 示例资料',
             },
           },
         ];
@@ -168,8 +168,8 @@ const server = http.createServer(async (req, res) => {
                       status: 'completed',
                       sources: [
                         {
-                          url: 'https://example.com/inkstore',
-                          title: 'inkstore 示例资料',
+                          url: 'https://example.com/inkstone',
+                          title: 'inkstone 示例资料',
                           snippet: '本地 Markdown 编辑器示例来源。',
                           site_name: 'Example',
                         },
@@ -182,8 +182,8 @@ const server = http.createServer(async (req, res) => {
                 {
                   type: 'url_citation',
                   url_citation: {
-                    url: 'https://example.com/inkstore',
-                    title: 'inkstore 示例资料',
+                    url: 'https://example.com/inkstone',
+                    title: 'inkstone 示例资料',
                   },
                 },
               ],

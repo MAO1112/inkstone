@@ -5,10 +5,10 @@ export function WindowControls() {
 
   useEffect(() => {
     let alive = true;
-    window.inkstore?.isMaximized().then((value) => {
+    window.inkstone?.isMaximized().then((value) => {
       if (alive) setMaximized(value);
     });
-    const unsubscribe = window.inkstore?.onMaximizeChange((value) => setMaximized(value));
+    const unsubscribe = window.inkstone?.onMaximizeChange((value) => setMaximized(value));
     return () => {
       alive = false;
       unsubscribe?.();
@@ -22,7 +22,7 @@ export function WindowControls() {
         className="window-control"
         title="最小化"
         aria-label="最小化"
-        onClick={() => window.inkstore?.minimize()}
+        onClick={() => window.inkstone?.minimize()}
       >
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M2 6.5h8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
@@ -33,7 +33,7 @@ export function WindowControls() {
         className="window-control"
         title={maximized ? '还原' : '最大化'}
         aria-label={maximized ? '还原窗口' : '最大化窗口'}
-        onClick={() => window.inkstore?.toggleMaximize()}
+        onClick={() => window.inkstone?.toggleMaximize()}
       >
         {maximized ? (
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1">
@@ -51,7 +51,7 @@ export function WindowControls() {
         className="window-control window-control--close"
         title="关闭"
         aria-label="关闭窗口"
-        onClick={() => window.inkstore?.close()}
+        onClick={() => window.inkstone?.close()}
       >
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />

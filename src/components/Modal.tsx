@@ -136,11 +136,11 @@ export function PathDialog({ state, onClose }: PathDialogProps) {
           {state.mode === 'folder' ? <FolderOpen size={20} strokeWidth={1.6} /> : <FileText size={20} strokeWidth={1.6} />}
         </span>
         <div className="path-dialog-main">
-          <label className="field-label" htmlFor="inkstore-path-input">
+          <label className="field-label" htmlFor="inkstone-path-input">
             路径
           </label>
           <input
-            id="inkstore-path-input"
+            id="inkstone-path-input"
             ref={inputRef}
             className="text-input"
             value={value}

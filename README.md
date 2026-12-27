@@ -1,8 +1,8 @@
-# inkstore
+# inkstone
 
 **墨水铺进纸面。** 一款像 Typora 一样安静的本地 Markdown 编辑器：左边写，右边检查，AI 补全在光标处。
 
-> **自用项目说明**：inkstore 是作者个人自用的本地 Markdown 编辑器，不是面向公众发布、多人协作或商业支持的产品。功能、提示词、AI 接口和界面会随个人使用习惯继续调整，不承诺 API 稳定性或向后兼容。公开源码主要是为了方便自己同步和备份，也欢迎参考代码；使用、修改和分发请自行评估，并遵守 [LICENSE](LICENSE)。
+> **自用项目说明**：inkstone 是作者个人自用的本地 Markdown 编辑器，不是面向公众发布、多人协作或商业支持的产品。功能、提示词、AI 接口和界面会随个人使用习惯继续调整，不承诺 API 稳定性或向后兼容。公开源码主要是为了方便自己同步和备份，也欢迎参考代码；使用、修改和分发请自行评估，并遵守 [LICENSE](LICENSE)。
 
 - 独立桌面程序（Electron，Windows x64），也可以直接用浏览器访问同一个本地界面。
 - 以 Vditor 为编辑内核：即时渲染和所见即所得都可用；默认是即时渲染。
@@ -42,11 +42,11 @@
 Windows 64 位可执行文件：
 
 ```
-release/inkstore-win32-x64/inkstore.exe
+release/inkstone-win32-x64/inkstone.exe
 ```
 
-这是便携版：整个 `inkstore-win32-x64` 文件夹就是一个独立程序，可以直接运行，也可以移动到其他位置。
-首次运行会在 `文档\inkstore` 创建默认工作区，并在 `%APPDATA%\inkstore` 创建配置文件。
+这是便携版：整个 `inkstone-win32-x64` 文件夹就是一个独立程序，可以直接运行，也可以移动到其他位置。
+首次运行会在 `文档\inkstone` 创建默认工作区，并在 `%APPDATA%\inkstone` 创建配置文件。
 
 也可以在项目根目录执行：
 
@@ -54,9 +54,9 @@ release/inkstore-win32-x64/inkstore.exe
 pnpm desktop
 ```
 
-如果终端里设置了 `ELECTRON_RUN_AS_NODE=1`（某些智能体宿主会这样设置），这个脚本会自动清掉它再启动 Electron。直接从这样的终端启动打包后的 `inkstore.exe` 时也需要先清掉这个变量；从桌面或资源管理器双击启动则不受影响。
+如果终端里设置了 `ELECTRON_RUN_AS_NODE=1`（某些智能体宿主会这样设置），这个脚本会自动清掉它再启动 Electron。直接从这样的终端启动打包后的 `inkstone.exe` 时也需要先清掉这个变量；从桌面或资源管理器双击启动则不受影响。
 
-> 如果从智能体宿主的终端直接运行 `node_modules` 里的 Electron 时进程立即退出，说明宿主限制了它；请改用已打包的 `release/inkstore-win32-x64/inkstore.exe` 或桌面快捷方式。打包后的独立程序已验证可启动。
+> 如果从智能体宿主的终端直接运行 `node_modules` 里的 Electron 时进程立即退出，说明宿主限制了它；请改用已打包的 `release/inkstone-win32-x64/inkstone.exe` 或桌面快捷方式。打包后的独立程序已验证可启动。
 
 ## 浏览器模式
 
@@ -71,11 +71,11 @@ pnpm start
 # 打开 http://127.0.0.1:17580/
 ```
 
-浏览器模式与桌面模式共享同一个工作区和 `%APPDATA%\inkstore\config.json`。由桌面程序提供页面时，文件对话框会借用桌面窗口；用独立 `pnpm start` 启动时没有系统文件对话框，因此「打开文件 / 打开文件夹 / 另存为」会改用路径输入框。其余功能一致。服务只监听 `127.0.0.1`，不会暴露到局域网。
+浏览器模式与桌面模式共享同一个工作区和 `%APPDATA%\inkstone\config.json`。由桌面程序提供页面时，文件对话框会借用桌面窗口；用独立 `pnpm start` 启动时没有系统文件对话框，因此「打开文件 / 打开文件夹 / 另存为」会改用路径输入框。其余功能一致。服务只监听 `127.0.0.1`，不会暴露到局域网。
 
 ## 配置 AI
 
-1. 启动 inkstore，点击右上角齿轮，进入 **AI**。
+1. 启动 inkstone，点击右上角齿轮，进入 **AI**。
 2. 在 [DeepSeek 平台](https://platform.deepseek.com/api_keys) 创建 API Key，填入并点击 **保存 Key**。
 3. 需要时可以修改 **API Base URL**、模型（默认 `deepseek-chat`）和生成参数。
 4. 点击 **测试连接** 验证；测试使用已保存的 Key 和设置。
@@ -161,7 +161,7 @@ pnpm start
 Key 保存在本机配置文件中，默认路径：
 
 ```
-%APPDATA%\inkstore\config.json
+%APPDATA%\inkstone\config.json
 ```
 
 前端页面不会读取或显示已保存的 Key；AI 请求由本地 Node/Electron 服务使用 Key 转发。它不是账号登录，也不需要绑定云端；只是调用 DeepSeek API 的个人 Key。这个文件属于当前 Windows 用户，请按普通本机凭据对待。
@@ -191,12 +191,12 @@ Key 保存在本机配置文件中，默认路径：
 
 ## 本地文件
 
-- 默认工作区：`文档\inkstore`。
+- 默认工作区：`文档\inkstone`。
 - 启动时是一篇新的未命名文档，不会先进入登录页或欢迎页。需要旧文件时，从 **文件 → 最近打开** 或文件树进入。
 - 文件树默认隐藏；点左上角的侧栏按钮或按 `Ctrl+Shift+L` 打开，支持打开任意位置的文件路径。
 - `Ctrl+N` 新建、`Ctrl+O` 打开、`Ctrl+S` 保存、`Ctrl+Shift+S` 另存为、`Ctrl+Shift+L` 切换侧边栏、`Ctrl+,` 打开设置。
 - 自动保存默认开启，延迟 800ms；未命名文档首次保存前不会写盘。
-- 欢迎文件在 `文档\inkstore` 中，也可以从 **文件 → 最近打开** 打开。
+- 欢迎文件在 `文档\inkstone` 中，也可以从 **文件 → 最近打开** 打开。
 
 ## 开发
 
@@ -224,13 +224,13 @@ node server/cli.js --port 17581 --data-dir <temp-data> --workspace <temp-workspa
 # 本地 mock DeepSeek 接口
 node tests/mock-deepseek.mjs
 
-INKSTORE_TEST_WORKSPACE=<temp-workspace> node tests/ai-smoke.mjs
+INKSTONE_TEST_WORKSPACE=<temp-workspace> node tests/ai-smoke.mjs
 node tests/ui-smoke.mjs
 ```
 
 `tests/ai-smoke.mjs` 会通过真实界面填写 API Base URL、API Key，并在「模式」里设置续写提示词、检查任务的提示词、资料任务的提示词，关闭自动任务去验证自动补全、`Tab` 接受和自动保存；再通过 AI 菜单运行「检查」「文笔优化」「资料」，验证统一的建议列表、高/中/低优先级、采纳后替换、忽略与恢复、联网搜索和来源，以及用 AI 元设置生成带多个任务的新模式。`tests/ui-smoke.mjs` 验证默认的无侧栏布局、空文档启动、文件树开关、模式菜单、设置、主题切换、添加「结构编辑」角色模板、任务编辑页和设置全屏切换。
 
-打包后的桌面程序也支持隔离的测试配置：启动 `inkstore.exe --remote-debugging-port=9223` 时设置 `INKSTORE_DATA_DIR`（配置和 localStorage）与 `INKSTORE_WORKSPACE`（工作区，放一个 `欢迎使用 inkstore.md`），再运行 `node tests/packaged-smoke.mjs`，不会读写日常使用的配置。
+打包后的桌面程序也支持隔离的测试配置：启动 `inkstone.exe --remote-debugging-port=9223` 时设置 `INKSTONE_DATA_DIR`（配置和 localStorage）与 `INKSTONE_WORKSPACE`（工作区，放一个 `欢迎使用 inkstone.md`），再运行 `node tests/packaged-smoke.mjs`，不会读写日常使用的配置。
 
 ## 目录结构
 
@@ -250,7 +250,7 @@ shots/          界面截图
 
 - 桌面程序目前是 **未签名** 的 Windows 构建；首次从网络下载后运行可能遇到 SmartScreen 提示。
 - AI 助手（补全、通用 AI 任务、联网核对/资料检索、模式与任务生成）的端到端验证使用本地 DeepSeek 兼容 mock；填入真实 DeepSeek Key 后，用设置里的「测试连接」确认账号、额度和模型可用。联网任务默认使用 `deepseek-flash`，如果账号不支持，请改「资料搜索模型」。
-- inkstore 没有登录或账号系统；唯一的外部调用是你主动使用 AI 时发往所配置 API 的请求。
+- inkstone 没有登录或账号系统；唯一的外部调用是你主动使用 AI 时发往所配置 API 的请求。
 - 桌面与浏览器模式共享配置；如果同时通过独立 CLI 服务和桌面程序修改同一份配置，后写入者生效。
 - 本地相对路径图片的渲染没有作为首版重点；远程图片 URL 可以正常显示。可以通过自定义 CSS 和 API 扩展继续补充。
 

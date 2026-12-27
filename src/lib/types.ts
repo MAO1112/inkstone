@@ -301,7 +301,7 @@ export interface AiStatusPayload {
 
 declare global {
   interface Window {
-    inkstore?: {
+    inkstone?: {
       isDesktop: true;
       platform: string;
       versions: { electron: string; chrome: string };

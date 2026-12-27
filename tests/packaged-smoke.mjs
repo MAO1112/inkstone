@@ -3,7 +3,7 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const debugUrl = process.env.ELECTRON_DEBUG_URL || 'http://127.0.0.1:9223';
-const shotsDir = process.env.INKSTORE_SHOTS || path.join(process.cwd(), 'shots');
+const shotsDir = process.env.INKSTONE_SHOTS || path.join(process.cwd(), 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 
 let browser;
@@ -26,10 +26,10 @@ try {
   page.on('pageerror', (error) => logs.push(`[pageerror] ${error.stack || error.message}`));
 
   await page.waitForSelector('.app', { timeout: 20000 });
-  await page.waitForSelector('.inkstore-editor', { timeout: 20000 });
+  await page.waitForSelector('.inkstone-editor', { timeout: 20000 });
   await page.waitForSelector('.ai-panel', { timeout: 20000 });
-  const desktopFlag = await page.evaluate(() => Boolean(window.inkstore?.isDesktop));
-  if (!desktopFlag) throw new Error('window.inkstore desktop bridge is missing');
+  const desktopFlag = await page.evaluate(() => Boolean(window.inkstone?.isDesktop));
+  if (!desktopFlag) throw new Error('window.inkstone desktop bridge is missing');
   console.log('desktop bridge: ok');
   const browserButton = await page.$('button[title="在浏览器中打开"]');
   if (!browserButton) throw new Error('topbar open-in-browser button is missing');
@@ -47,16 +47,16 @@ try {
   let opened = false;
   for (const row of rows) {
     const text = await row.evaluate((node) => node.textContent || '');
-    if (text.includes('欢迎使用 inkstore.md')) {
+    if (text.includes('欢迎使用 inkstone.md')) {
       await row.click();
       opened = true;
       break;
     }
   }
   if (!opened) throw new Error('welcome file row not found');
-  await page.waitForSelector('.inkstore-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
+  await page.waitForSelector('.inkstone-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
   await page.waitForFunction(
-    () => (document.querySelector('.inkstore-editor .vditor-ir > .vditor-reset')?.textContent || '').includes('欢迎使用 inkstore'),
+    () => (document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset')?.textContent || '').includes('欢迎使用 inkstone'),
     { timeout: 20000 }
   );
   await page.click('button[title="隐藏侧边栏"]');
@@ -82,16 +82,16 @@ try {
   await page.click('button[title="关闭设置"]');
   await page.waitForFunction(() => !document.querySelector('.settings-panel'), { timeout: 5000 });
 
-  const beforeMaximized = await page.evaluate(() => window.inkstore.isMaximized());
+  const beforeMaximized = await page.evaluate(() => window.inkstone.isMaximized());
   console.log('maximized before:', beforeMaximized);
   await page.click('button[title="最大化"]');
   await page.waitForSelector('button[title="还原"]', { timeout: 5000 });
-  const maximizedNow = await page.evaluate(() => window.inkstore.isMaximized());
+  const maximizedNow = await page.evaluate(() => window.inkstone.isMaximized());
   console.log('maximized after click:', maximizedNow);
   if (!maximizedNow) throw new Error('maximize IPC did not take effect');
   await page.click('button[title="还原"]');
   await page.waitForSelector('button[title="最大化"]', { timeout: 5000 });
-  const restoredNow = await page.evaluate(() => window.inkstore.isMaximized());
+  const restoredNow = await page.evaluate(() => window.inkstone.isMaximized());
   console.log('restored:', !restoredNow);
   if (restoredNow) throw new Error('restore IPC did not take effect');
 
@@ -125,7 +125,7 @@ try {
   });
   // The page can disappear before the CDP response arrives, which is the
   // expected result of closing the shell. The disconnected event is the signal.
-  await page.evaluate(() => window.inkstore.close()).catch(() => {});
+  await page.evaluate(() => window.inkstone.close()).catch(() => {});
   await closed;
   console.log('close requested');
 } catch (error) {

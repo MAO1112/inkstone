@@ -24,8 +24,8 @@ export class ApiError extends Error {
 }
 
 function apiToken(): string {
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="inkstore-token"]');
-  return meta?.content || '__INKSTORE_TOKEN__';
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="inkstone-token"]');
+  return meta?.content || '__INKSTONE_TOKEN__';
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -36,12 +36,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       cache: 'no-store',
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        'X-InkStore-Token': apiToken(),
+        'X-InkStone-Token': apiToken(),
         ...(options.headers || {}),
       },
     });
   } catch {
-    throw new ApiError('无法连接 inkstore 本地服务', 0, 'network_error');
+    throw new ApiError('无法连接 inkstone 本地服务', 0, 'network_error');
   }
   const text = await response.text();
   let data: any = null;

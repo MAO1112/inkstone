@@ -2,7 +2,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('inkstore', {
+contextBridge.exposeInMainWorld('inkstone', {
   isDesktop: true,
   platform: process.platform,
   versions: {

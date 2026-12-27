@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Shared default values for the inkstore local server.
+ * Shared default values for the inkstone local server.
  * The renderer defines the same theme presets; keep the light palette in sync.
  */
 
@@ -28,7 +28,7 @@ const LIGHT_COLORS = {
 };
 
 const DEFAULT_SYSTEM_PROMPT = [
-  '你是 inkstore 里的写作搭档，正在帮作者补全 Markdown 文档。',
+  '你是 inkstone 里的写作搭档，正在帮作者补全 Markdown 文档。',
   '请紧贴光标前后的内容续写：保持相同的语言、语气、人称和 Markdown 层级。',
   '只输出应当出现在光标处的续写文本，不要解释，不要复述上文，不要加代码围栏。',
 ].join('\n');
@@ -58,7 +58,7 @@ const DEFAULT_RESEARCH_PROMPT = [
 ].join('\n');
 
 const DEFAULT_GAME_REVIEW_SYSTEM_PROMPT = [
-  '你是 inkstore 里的游戏评测写作搭档，正在帮作者续写一篇给玩家看的游戏评测。',
+  '你是 inkstone 里的游戏评测写作搭档，正在帮作者续写一篇给玩家看的游戏评测。',
   '请紧贴光标前后的内容续写：保持相同的语言、语气、人称和 Markdown 层级。',
   '内容优先围绕实际游玩体验：核心玩法循环、关卡与系统设计、叙事与角色、视听表现、操作手感、性能与优化、内容量、价格与性价比。',
   '区分“我体验到的”和“我推测的”，不编造未游玩的系统、剧情或数据。避免空泛的“神作/垃圾”，用具体场景和细节支撑判断。',

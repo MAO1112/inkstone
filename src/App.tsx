@@ -122,7 +122,7 @@ export function App() {
   currentNameRef.current = currentName;
   hasDocumentRef.current = hasDocument;
 
-  const desktop = Boolean(window.inkstore?.isDesktop);
+  const desktop = Boolean(window.inkstone?.isDesktop);
 
   const pushToast = useCallback((message: string, tone: ToastMessage['tone'] = 'info') => {
     const id = ++toastIdRef.current;
@@ -750,15 +750,15 @@ export function App() {
   }, []);
 
   const handleOpenExternal = useCallback((url: string) => {
-    if (window.inkstore?.isDesktop) {
-      void window.inkstore.openExternal(url);
+    if (window.inkstone?.isDesktop) {
+      void window.inkstone.openExternal(url);
     } else {
       window.open(url, '_blank', 'noopener,noreferrer');
     }
   }, []);
 
   const handleOpenInBrowser = useCallback(() => {
-    void window.inkstore?.openInBrowser();
+    void window.inkstone?.openInBrowser();
   }, []);
 
   const triggerAi = useCallback(() => {
@@ -1006,15 +1006,15 @@ export function App() {
   useEffect(() => {
     if (!settings) return;
     applyAppearance(settings.appearance);
-    if (window.inkstore?.isDesktop) {
-      window.inkstore.setWindowTheme(settings.appearance.colors.bg);
+    if (window.inkstone?.isDesktop) {
+      window.inkstone.setWindowTheme(settings.appearance.colors.bg);
     }
   }, [settings?.appearance]);
 
   useEffect(() => {
     document.title = hasDocument
-      ? `${dirty ? '● ' : ''}${currentName || '未命名'} — inkstore`
-      : 'inkstore';
+      ? `${dirty ? '● ' : ''}${currentName || '未命名'} — inkstone`
+      : 'inkstone';
   }, [currentName, dirty, hasDocument]);
 
   useEffect(() => {
@@ -1023,7 +1023,7 @@ export function App() {
   }, [desktop]);
 
   useEffect(() => {
-    window.inkstore?.setDirty(dirty);
+    window.inkstone?.setDirty(dirty);
   }, [dirty]);
 
   useEffect(() => {
@@ -1039,7 +1039,7 @@ export function App() {
 
   useEffect(() => {
     if (!desktop) return;
-    const unsubscribe = window.inkstore?.onSaveAndClose(() => {
+    const unsubscribe = window.inkstone?.onSaveAndClose(() => {
       void (async () => {
         let ok = false;
         try {
@@ -1047,7 +1047,7 @@ export function App() {
         } catch {
           ok = false;
         }
-        window.inkstore?.saveComplete(ok);
+        window.inkstone?.saveComplete(ok);
       })();
     });
     return () => unsubscribe?.();
@@ -1193,7 +1193,7 @@ export function App() {
     return (
       <div className="boot-screen boot-screen--error">
         <BrandHero />
-        <p>无法启动 inkstore</p>
+        <p>无法启动 inkstone</p>
         <p className="boot-error-text">{bootError}</p>
         <button type="button" className="button button--primary" onClick={() => void boot()}>
           重试
@@ -1246,7 +1246,7 @@ export function App() {
         ...(desktop
           ? ([
               { separator: true },
-              { label: '退出', onSelect: () => window.inkstore?.close() },
+              { label: '退出', onSelect: () => window.inkstone?.close() },
             ] as const)
           : []),
       ],
@@ -1345,7 +1345,7 @@ export function App() {
     <div className={`app${desktop ? ' is-desktop' : ''}`}>
       <TopBar
         menus={menus}
-        title={hasDocument ? currentName || '未命名' : 'inkstore'}
+        title={hasDocument ? currentName || '未命名' : 'inkstone'}
         dirty={hasDocument && dirty}
         isDark={settings.appearance.isDark}
         desktop={desktop}

@@ -63,7 +63,7 @@ runNode('node_modules/vite/bin/vite.js', ['build']);
 // Package from a small staging directory instead of the pnpm project tree.
 // This keeps the app.asar lean and avoids dependency pruners that cannot read
 // pnpm's symlinked node_modules layout.
-const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstore-stage-'));
+const stageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'inkstone-stage-'));
 try {
   for (const folder of ['dist', 'electron', 'server', 'build']) {
     fs.cpSync(path.join(root, folder), path.join(stageDir, folder), { recursive: true });
@@ -88,8 +88,8 @@ try {
   const outputDir = path.join(root, 'release');
   const options = {
     dir: stageDir,
-    name: 'inkstore',
-    executableName: 'inkstore',
+    name: 'inkstone',
+    executableName: 'inkstone',
     platform,
     arch,
     out: outputDir,
@@ -101,11 +101,11 @@ try {
     appCopyright: `Copyright © 2026 ${projectPackage.name}`,
     electronVersion: electronPackage.version,
     win32metadata: {
-      CompanyName: 'inkstore',
-      FileDescription: 'inkstore',
-      ProductName: 'inkstore',
-      InternalName: 'inkstore',
-      OriginalFilename: 'inkstore.exe',
+      CompanyName: 'inkstone',
+      FileDescription: 'inkstone',
+      ProductName: 'inkstone',
+      InternalName: 'inkstone',
+      OriginalFilename: 'inkstone.exe',
     },
   };
 
@@ -125,7 +125,7 @@ try {
   console.log('Packaged:');
   for (const appPath of appPaths) {
     console.log(`  ${appPath}`);
-    const executable = path.join(appPath, 'inkstore.exe');
+    const executable = path.join(appPath, 'inkstone.exe');
     console.log(`  exe: ${fs.existsSync(executable) ? executable : '(not found)'}`);
   }
 } finally {
