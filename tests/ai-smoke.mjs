@@ -433,6 +433,8 @@ try {
   console.log('web research prompt, tools, sources and acceptance verified');
 
   // Free-form instruction composer: send a requirement, check selection context, and adopt the result.
+  await page.click('button[title="显示侧边栏"]');
+  await page.waitForSelector('.sidebar .ai-composer-input', { timeout: 10000 });
   await selectTextInEditor('把注意力留给文字。');
   await page.click('.ai-composer-input');
   await page.type('.ai-composer-input', '在选中的句子后面补充一句话');

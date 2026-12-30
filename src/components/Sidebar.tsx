@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -25,6 +31,7 @@ interface SidebarProps {
   onNewFile: () => void;
   onOpenFolder: () => void;
   onOutlineClick: (item: OutlineItem) => void;
+  instructionComposer?: ReactNode;
 }
 
 function findAncestorDirs(nodes: TreeNode[], target: string): string[] {
@@ -122,6 +129,7 @@ export function Sidebar({
   onNewFile,
   onOpenFolder,
   onOutlineClick,
+  instructionComposer,
 }: SidebarProps) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
 
@@ -284,6 +292,7 @@ export function Sidebar({
           </div>
         </div>
       )}
+      {instructionComposer}
     </aside>
   );
 }

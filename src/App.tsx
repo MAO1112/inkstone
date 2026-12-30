@@ -21,6 +21,7 @@ import type {
 import { suggestionId } from './lib/aiSuggestions';
 import { AiPanel } from './components/AiPanel';
 import { Editor, type EditorHandle } from './components/Editor';
+import { InstructionComposer } from './components/InstructionComposer';
 import { Sidebar } from './components/Sidebar';
 import { StatusBar } from './components/StatusBar';
 import { TopBar, type TopBarMenu } from './components/TopBar';
@@ -1511,6 +1512,14 @@ export function App() {
             onNewFile={() => void newDocument()}
             onOpenFolder={() => void openFolderWithDialog()}
             onOutlineClick={handleOutlineClick}
+            instructionComposer={
+              <InstructionComposer
+                configured={meta.apiKey.configured}
+                hasDocument={hasDocument}
+                content={content}
+                onSendInstruction={sendInstruction}
+              />
+            }
           />
         ) : null}
         <main className="workspace-main">
@@ -1550,7 +1559,6 @@ export function App() {
             decisions={suggestionDecisions}
             onRunAll={() => void triggerAllTasks()}
             onRunTask={(taskId) => void triggerTask(taskId)}
-            onSendInstruction={sendInstruction}
             onClose={toggleAiPanel}
             onOpenSettings={() => openSettings('ai')}
             onConfigureTasks={() => openSettings('modes')}

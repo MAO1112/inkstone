@@ -60,6 +60,12 @@ try {
   // The file sidebar is hidden in the default layout. Open it only to pick a file.
   await page.click('button[title="显示侧边栏"]');
   await page.waitForSelector('.tree-row', { timeout: 20000 });
+  if (!(await page.$('.sidebar .ai-composer-input'))) {
+    throw new Error('AI instruction composer is not in the left sidebar');
+  }
+  if (await page.$('.ai-panel .ai-composer-input')) {
+    throw new Error('AI instruction composer should not remain in the right panel');
+  }
   const clicked = await clickByText('.tree-row', 'welcome.md');
   console.log(`clicked welcome.md: ${clicked}`);
   await page.waitForSelector('.inkstone-editor .vditor-ir > .vditor-reset', { timeout: 20000 });
