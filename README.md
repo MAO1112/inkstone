@@ -82,7 +82,7 @@ pnpm start
 
 - 登录保护：和 `vm.shaomai.work`、`board.shaomai.work` 共用 `.shaomai.work` 的 `dsg-session` 登录门。未登录访问会先看到验证页；如果提示批准，按平时使用 VM 登录的方式操作。
 - 运行方式：VM 上的 `inkstone-web.service`，服务只监听 `127.0.0.1:17580`；公网请求经 Cloudflare Tunnel → 登录门 `8081` → 本机 inkstone，不直接暴露端口。
-- 工作区和配置：`/home/ubuntu/inkstone-web/workspace`、`/home/ubuntu/inkstone-web/data/config.json`。**它和 MAO 的 `文档\inkstone` 是两套独立目录，不会自动同步；网页版的修改保存在 VM。**
+- 工作区和配置：`/home/ubuntu/inkstone-web/workspace` 是指向 `/home/ubuntu/dsh-sync/inkstone-docs` 的软链，通过 VM 端每 60 秒运行的 `dsh-online-sync.timer` 与本机 `文档\inkstone` 双向同步（由 VM 发起，MAO 没有定时任务）。MAO 离线时网页版继续用上次同步的副本，上线后下一轮追平；同一文件在两端同时改会走 Git 的冲突保护，不会静默覆盖。网页版的 `data/config.json`（AI 模式与 Key）独立，不参与同步。如果用网页版时没看到新同步的文件，点一下侧栏的刷新。
 - 反向代理时用 `INKSTONE_ALLOWED_ORIGINS=https://ink.shaomai.work` 允许公网 Origin；本地 localhost 与 API token 校验仍然保留。服务不要改绑 `0.0.0.0`。
 - 部署单元见 [deploy/inkstone-web.service](deploy/inkstone-web.service)，运维笔记见 [deploy/README.md](deploy/README.md)。
 

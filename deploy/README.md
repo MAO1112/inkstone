@@ -3,7 +3,8 @@
 公网地址：**https://ink.shaomai.work**
 
 这套部署把 inkstone 的浏览器模式运行在 VM 的 `127.0.0.1:17580`，由现有的
-`shaomai.work` 登录门保护。桌面版和网页版各自使用自己的工作区，**不会自动同步文件**。
+`shaomai.work` 登录门保护。文档通过 VM 端的 `dsh-sync` 定时通道与 MAO 的
+`Documents\inkstone` 双向同步；网页版自己的 AI 配置独立，不参与同步。
 
 ## VM 布局
 
@@ -12,12 +13,20 @@
 | `/home/ubuntu/inkstone-web/server/` | Node 服务端，来自仓库的 `server/` |
 | `/home/ubuntu/inkstone-web/dist/` | 前端构建产物，来自 `pnpm build` 的 `dist/` |
 | `/home/ubuntu/inkstone-web/data/config.json` | 网页版独立配置（0600，`ubuntu:ubuntu`），含 AI 设置与 DeepSeek Key |
-| `/home/ubuntu/inkstone-web/workspace/` | 网页版的 Markdown 工作区 |
+| `/home/ubuntu/inkstone-web/workspace` | 指向 `/home/ubuntu/dsh-sync/inkstone-docs` 的软链，网页版的 Markdown 工作区 |
 | `/etc/systemd/system/inkstone-web.service` | 开机启动单元，副本为 `deploy/inkstone-web.service` |
 
 服务命令参数为 `--host 127.0.0.1 --port 17580 --data-dir .../data --workspace .../workspace`。
 服务环境设置 `INKSTONE_ALLOWED_ORIGINS=https://ink.shaomai.work`；服务仍校验每个
 `/api` 请求的 `x-inkstone-token`，并拒绝未知 Origin。不要把监听地址改成 `0.0.0.0`。
+
+## 文档同步（VM 发起）
+
+- MAO：`C:\Users\太阳家的猫\dsh-sync\inkstone-docs` 是 junction，指向 `Documents\inkstone`。
+- VM：`/home/ubuntu/dsh-sync/inkstone-docs` 是仓库里的真实目录；`/home/ubuntu/inkstone-web/workspace` 软链到它。
+- 调度：复用 VM 上已有的 `dsh-online-sync.timer`，每 60 秒一轮，由 VM 通过反向隧道调用 MAO 的 `bin/mao-git-sync.sh`；MAO 没有定时任务，MAO 离线时自动暂停。`dsh-sync/inkstone-docs` 纳入 Git，应用源码 `workspace/inkstone/` 仍按原 `.gitignore` 排除。
+- 同步是双向的：网页版的修改会回 MAO，本机修改也会到网页版。两端同时修改同一处时由 `pull --rebase` 冲突保护处理，按 `dsh-sync` 日志人工处理，不会静默覆盖。
+- 第一次接通前的网页版欢迎文件备份在 `/home/ubuntu/inkstone-web/workspace.pre-sync-*`；运行时可在网页版侧栏点刷新看到新同步的文件。
 
 ## 登录门
 
