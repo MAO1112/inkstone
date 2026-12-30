@@ -4,6 +4,7 @@ import { applyAppearance, appearanceFromPreset, THEME_PRESETS } from './lib/them
 import { basename, countLines, countWords, dedupeRecent, joinFsPath } from './lib/text';
 import type {
   AiPreviewResponse,
+  AiTaskConfig,
   AiTaskItem,
   AiTaskState,
   AppMeta,
@@ -59,6 +60,7 @@ export function App() {
   const [saveState, setSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
   const [outline, setOutline] = useState<OutlineItem[]>([]);
   const [taskStates, setTaskStates] = useState<Record<string, AiTaskState>>({});
+  const [instructionTasks, setInstructionTasks] = useState<AiTaskConfig[]>([]);
   const [suggestionDecisions, setSuggestionDecisions] = useState<
     Record<string, SuggestionDecision>
   >({});
@@ -90,6 +92,8 @@ export function App() {
   const taskControllersRef = useRef(new Map<string, AbortController>());
   const taskTimersRef = useRef(new Map<string, number>());
   const taskSeqRef = useRef(new Map<string, number>());
+  const instructionTasksRef = useRef<AiTaskConfig[]>([]);
+  instructionTasksRef.current = instructionTasks;
   const lastActiveModeIdRef = useRef<string | null>(null);
   const toastIdRef = useRef(0);
 
@@ -100,6 +104,10 @@ export function App() {
   const enabledTasks = useMemo(
     () => (activeMode?.tasks || []).filter((task) => task.enabled),
     [activeMode]
+  );
+  const panelTasks = useMemo(
+    () => [...enabledTasks, ...instructionTasks],
+    [enabledTasks, instructionTasks]
   );
   const shortcutActionsRef = useRef<{
     settingsOpen: boolean;
@@ -503,6 +511,76 @@ export function App() {
     [abortTask]
   );
 
+  const runInstructionTask = useCallback(
+    async (task: AiTaskConfig): Promise<boolean> => {
+      const currentSettings = settingsRef.current;
+      if (!currentSettings || !metaRef.current?.apiKey.configured) return false;
+      if (!hasDocumentRef.current) return false;
+      const text = editorRef.current?.getValue() ?? contentRef.current;
+      const instruction = (task.prompt || task.description || '').trim();
+      if (!text.trim() || !instruction) return false;
+      const context =
+        editorRef.current?.getInstructionContext() ?? editorRef.current?.getPreviewContext();
+      abortTask(task.id);
+      const seq = (taskSeqRef.current.get(task.id) || 0) + 1;
+      taskSeqRef.current.set(task.id, seq);
+      const controller = new AbortController();
+      taskControllersRef.current.set(task.id, controller);
+      setTaskStates((previous) => {
+        const base: AiTaskState = previous[task.id] || {
+          status: 'idle',
+          result: null,
+          error: '',
+          updatedAt: null,
+        };
+        return { ...previous, [task.id]: { ...base, status: 'checking', error: '' } };
+      });
+      try {
+        const result = await api.aiInstruction(
+          {
+            instructionId: task.id,
+            instruction,
+            webSearch: task.webSearch,
+            content: text,
+            title: currentNameRef.current || '未命名',
+            selection: context?.selection || '',
+            before: context?.before || '',
+            after: context?.after || '',
+          },
+          controller.signal
+        );
+        if (taskSeqRef.current.get(task.id) !== seq || controller.signal.aborted) return false;
+        setTaskStates((previous) => ({
+          ...previous,
+          [task.id]: { status: 'idle', result, error: '', updatedAt: Date.now() },
+        }));
+        return true;
+      } catch (error) {
+        if (taskSeqRef.current.get(task.id) !== seq || controller.signal.aborted) return false;
+        setTaskStates((previous) => {
+          const base: AiTaskState = previous[task.id] || {
+            status: 'idle',
+            result: null,
+            error: '',
+            updatedAt: null,
+          };
+          return {
+            ...previous,
+            [task.id]: {
+              ...base,
+              status: 'error',
+              error: error instanceof Error ? error.message : 'AI 指令没有完成',
+            },
+          };
+        });
+        return false;
+      } finally {
+        if (taskSeqRef.current.get(task.id) === seq) taskControllersRef.current.delete(task.id);
+      }
+    },
+    [abortTask]
+  );
+
   const openFile = useCallback(
     async (filePath: string, options: { fromRecent?: boolean } = {}): Promise<boolean> => {
       const safe = await ensureSafeToLeave();
@@ -510,6 +588,8 @@ export function App() {
       abortAllTasks();
       setTaskStates({});
       setSuggestionDecisions({});
+      setInstructionTasks([]);
+      instructionTasksRef.current = [];
       try {
         const file = await api.openFile(filePath);
         clearAutoSaveTimer();
@@ -549,7 +629,9 @@ export function App() {
     clearAutoSaveTimer();
     abortAllTasks();
     setTaskStates({});
-      setSuggestionDecisions({});
+    setSuggestionDecisions({});
+    setInstructionTasks([]);
+    instructionTasksRef.current = [];
     currentPathRef.current = null;
     contentRef.current = '';
     setCurrentPath(null);
@@ -588,7 +670,9 @@ export function App() {
       const mode =
         currentAi?.modes.find((entry) => entry.id === currentAi.activeModeId) ||
         currentAi?.modes[0];
-      const task = mode?.tasks?.find((entry) => entry.id === taskId);
+      const task =
+        mode?.tasks?.find((entry) => entry.id === taskId) ||
+        instructionTasksRef.current.find((entry) => entry.id === taskId);
       if (!task) return;
       const id = suggestionId(taskId, item);
       const quote = item.quote;
@@ -837,6 +921,44 @@ export function App() {
     return api.aiPreview(payload);
   }, [flushSettings]);
 
+  const sendInstruction = useCallback(
+    async (instruction: string, webSearch: boolean): Promise<boolean> => {
+      const request = instruction.trim();
+      if (!request) return false;
+      if (!metaRef.current?.apiKey.configured) {
+        pushToast('请先在设置 → AI 中填写 DeepSeek API Key', 'info');
+        openSettings('ai');
+        return false;
+      }
+      if (!hasDocumentRef.current) return false;
+      const content = editorRef.current?.getValue() ?? contentRef.current;
+      if (!content.trim()) {
+        pushToast('先写一点正文，再让 AI 补充或修改', 'info');
+        return false;
+      }
+      try {
+        await flushSettings();
+      } catch (error) {
+        pushToast(`保存设置失败：${errorMessage(error)}`, 'error');
+        return false;
+      }
+      const task: AiTaskConfig = {
+        id: `instruction-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: '自由指令',
+        description: request.slice(0, 240),
+        prompt: request,
+        enabled: true,
+        auto: false,
+        webSearch: Boolean(webSearch),
+        apply: true,
+      };
+      instructionTasksRef.current = [...instructionTasksRef.current, task];
+      setInstructionTasks((previous) => [...previous, task]);
+      return runInstructionTask(task);
+    },
+    [flushSettings, openSettings, pushToast, runInstructionTask]
+  );
+
   const triggerTask = useCallback(
     async (taskId: string) => {
       if (!metaRef.current?.apiKey.configured) {
@@ -845,6 +967,17 @@ export function App() {
         return;
       }
       if (!hasDocumentRef.current) return;
+      const instruction = instructionTasksRef.current.find((task) => task.id === taskId);
+      if (instruction) {
+        try {
+          await flushSettings();
+        } catch (error) {
+          pushToast(`保存设置失败：${errorMessage(error)}`, 'error');
+          return;
+        }
+        await runInstructionTask(instruction);
+        return;
+      }
       const currentAi = settingsRef.current?.ai;
       const mode =
         currentAi?.modes.find((item) => item.id === currentAi.activeModeId) ||
@@ -861,7 +994,7 @@ export function App() {
       }
       await runTask(taskId);
     },
-    [flushSettings, openSettings, pushToast, runTask]
+    [flushSettings, openSettings, pushToast, runInstructionTask, runTask]
   );
 
   const triggerAllTasks = useCallback(async () => {
@@ -901,6 +1034,8 @@ export function App() {
       abortAllTasks();
       setTaskStates({});
       setSuggestionDecisions({});
+      setInstructionTasks([]);
+      instructionTasksRef.current = [];
       setAiRevision((value) => value + 1);
       void flushSettings().catch(() => {});
     },
@@ -947,6 +1082,8 @@ export function App() {
       abortAllTasks();
       setTaskStates({});
       setSuggestionDecisions({});
+      setInstructionTasks([]);
+      instructionTasksRef.current = [];
       currentPathRef.current = null;
       contentRef.current = '';
       setCurrentPath(null);
@@ -1087,7 +1224,9 @@ export function App() {
     lastActiveModeIdRef.current = modeId;
     abortAllTasks();
     setTaskStates({});
-      setSuggestionDecisions({});
+    setSuggestionDecisions({});
+    setInstructionTasks([]);
+    instructionTasksRef.current = [];
     setAiRevision((value) => value + 1);
   }, [abortAllTasks, activeMode?.id]);
 
@@ -1406,11 +1545,12 @@ export function App() {
             hasDocument={hasDocument}
             content={content}
             modeName={activeMode?.name || '未选择'}
-            tasks={enabledTasks}
+            tasks={panelTasks}
             states={taskStates}
             decisions={suggestionDecisions}
             onRunAll={() => void triggerAllTasks()}
             onRunTask={(taskId) => void triggerTask(taskId)}
+            onSendInstruction={sendInstruction}
             onClose={toggleAiPanel}
             onOpenSettings={() => openSettings('ai')}
             onConfigureTasks={() => openSettings('modes')}

@@ -210,6 +210,26 @@ export const api = {
     });
   },
 
+  aiInstruction(
+    payload: {
+      instructionId: string;
+      instruction: string;
+      webSearch: boolean;
+      content: string;
+      title: string;
+      selection: string;
+      before: string;
+      after: string;
+    },
+    signal?: AbortSignal
+  ): Promise<AiTaskResult> {
+    return request<AiTaskResult>('/api/ai/instruction', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      signal,
+    });
+  },
+
   aiGenerateMode(
     payload: { description: string },
     signal?: AbortSignal

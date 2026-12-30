@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -8,6 +9,7 @@ import {
   PenLine,
   RefreshCw,
   Search,
+  Send,
   SlidersHorizontal,
   Sparkles,
   X,
@@ -30,6 +32,7 @@ interface AiPanelProps {
   decisions: Record<string, SuggestionDecision>;
   onRunAll: () => void;
   onRunTask: (taskId: string) => void;
+  onSendInstruction: (instruction: string, webSearch: boolean) => Promise<boolean>;
   onClose: () => void;
   onOpenSettings: () => void;
   onConfigureTasks: () => void;
@@ -62,6 +65,7 @@ export function AiPanel({
   decisions,
   onRunAll,
   onRunTask,
+  onSendInstruction,
   onClose,
   onOpenSettings,
   onConfigureTasks,
@@ -70,15 +74,39 @@ export function AiPanel({
   onRestore,
   onOpenExternal,
 }: AiPanelProps) {
+  const [instruction, setInstruction] = useState('');
+  const [instructionWeb, setInstructionWeb] = useState(false);
+  const [instructionSending, setInstructionSending] = useState(false);
   const { pending, ignored, accepted } = collectSuggestions(tasks, states, decisions);
+  const modeTasks = tasks.filter((task) => !task.id.startsWith('instruction-'));
+  const hasInstructionTask = modeTasks.length !== tasks.length;
   const running = tasks.filter((task) => states[task.id]?.status === 'checking');
   const errors = tasks.filter((task) => states[task.id]?.status === 'error');
   const withResults = tasks.filter((task) => states[task.id]?.result);
   const emptyResults = withResults.filter(
     (task) => (states[task.id]?.result?.items.length || 0) === 0
   );
-  const autoTasks = tasks.filter((task) => task.auto);
-  const canRun = configured && hasDocument && content.trim().length > 0 && tasks.length > 0;
+  const autoTasks = modeTasks.filter((task) => task.auto);
+  const canRun = configured && hasDocument && content.trim().length > 0 && modeTasks.length > 0;
+  const canInstruct = configured && hasDocument && content.trim().length > 0;
+  const instructionPlaceholder = !configured
+    ? '填写 API Key 后可用'
+    : !hasDocument
+      ? '先打开一篇文档'
+      : !content.trim()
+        ? '先写一点正文'
+        : '告诉 AI 要补充或修改什么…';
+  const submitInstruction = async () => {
+    const request = instruction.trim();
+    if (!request || instructionSending || !canInstruct) return;
+    setInstructionSending(true);
+    try {
+      const ok = await onSendInstruction(request, instructionWeb);
+      if (ok) setInstruction('');
+    } finally {
+      setInstructionSending(false);
+    }
+  };
   const anyResult = withResults.length > 0;
   const questions = withResults
     .map((task) => ({ task, questions: states[task.id]?.result?.questions || [] }))
@@ -113,7 +141,7 @@ export function AiPanel({
         <p>新建或打开 Markdown 文件后，当前模式的 AI 任务会把检查、核对、文笔优化等建议统一列在这里。</p>
       </div>
     );
-  } else if (content.trim().length < 20) {
+  } else if (content.trim().length < 20 && !hasInstructionTask) {
     body = (
       <div className="ai-panel-state">
         <div className="ai-panel-state-icon">
@@ -181,11 +209,16 @@ export function AiPanel({
                   key={id}
                 >
                   <header className="ai-suggestion-head">
-                    <span className="ai-suggestion-source">{task.name}</span>
+                    <span className="ai-suggestion-source" title={task.description}>
+                      {task.name}
+                    </span>
                     <span className={`ai-suggestion-priority ai-suggestion-priority--${item.severity}`}>
                       {PRIORITY_LABELS[item.severity] || PRIORITY_LABELS.medium}
                     </span>
                   </header>
+                  {task.id.startsWith('instruction-') && task.description ? (
+                    <p className="ai-suggestion-request">{task.description}</p>
+                  ) : null}
                   {item.title ? <h4 className="ai-suggestion-title">{item.title}</h4> : null}
                   {item.quote ? (
                     <blockquote className="ai-suggestion-quote">{item.quote}</blockquote>
@@ -383,6 +416,69 @@ export function AiPanel({
       </div>
 
       <div className="ai-panel-body">{body}</div>
+
+      <form
+        className="ai-composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submitInstruction();
+        }}
+      >
+        <div className="ai-composer-box">
+          <textarea
+            className="ai-composer-input"
+            value={instruction}
+            rows={2}
+            maxLength={2000}
+            placeholder={instructionPlaceholder}
+            aria-label="给 AI 的要求"
+            disabled={!canInstruct || instructionSending}
+            onChange={(event) => setInstruction(event.target.value)}
+            onKeyDown={(event) => {
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing
+              ) {
+                event.preventDefault();
+                void submitInstruction();
+              }
+            }}
+          />
+          <div className="ai-composer-row">
+            <label
+              className="ai-composer-web"
+              title="允许 AI 为这条要求联网搜索资料"
+            >
+              <input
+                type="checkbox"
+                checked={instructionWeb}
+                disabled={!canInstruct || instructionSending}
+                onChange={(event) => setInstructionWeb(event.target.checked)}
+              />
+              <Search size={11} strokeWidth={1.8} />
+              联网
+            </label>
+            <span className="ai-composer-hint">会生成建议，点采纳才改正文</span>
+            <button
+              type="submit"
+              className="ai-composer-send"
+              disabled={!canInstruct || instructionSending || !instruction.trim()}
+              title="发送要求（Enter）"
+            >
+              {instructionSending ? (
+                <LoaderCircle size={13} className="spin" />
+              ) : (
+                <Send size={13} strokeWidth={1.9} />
+              )}
+              {instructionSending ? '处理中' : '发送'}
+            </button>
+          </div>
+        </div>
+        <p className="ai-composer-note">
+          会参考当前选区和光标位置；Enter 发送，Shift+Enter 换行
+        </p>
+      </form>
 
       <footer className="ai-panel-foot">
         <span className="ai-panel-foot-mode" title={modeName}>

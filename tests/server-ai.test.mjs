@@ -577,3 +577,18 @@ test('sanitizeSettings preserves explicit task lists including an empty list', (
   });
   assert.equal(withoutTasks.ai.modes[0].tasks.length, 0);
 });
+
+test('buildInstructionPrompt includes the request, selection context and insertion anchor rules', () => {
+  const prompt = ai.buildInstructionPrompt({
+    instruction: '在选中的句子后面补充一句话',
+    selection: '把注意力留给文字。',
+    before: '前面的段落\n把注意力留给文字。',
+    after: '\n\n后面的段落',
+  });
+  assert.match(prompt, /在选中的句子后面补充一句话/);
+  assert.match(prompt, /当前选中文本/);
+  assert.match(prompt, /把注意力留给文字。/);
+  assert.match(prompt, /锚点原文 \+ 新增内容/);
+  assert.match(prompt, /唯一/);
+  assert.match(prompt, /后面的段落/);
+});

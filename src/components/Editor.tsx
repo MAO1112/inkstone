@@ -24,6 +24,7 @@ export interface EditorHandle {
   focus(): void;
   getContext(): EditorContext | null;
   getPreviewContext(): EditorContext | null;
+  getInstructionContext(): EditorContext | null;
   triggerCompletion(manual?: boolean): void;
   scrollToHeading(index: number): void;
 }
@@ -139,6 +140,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onReady,
   });
   const lastContextRef = useRef<EditorContext | null>(null);
+  const lastSelectionContextRef = useRef<EditorContext | null>(null);
 
   const ghostTextRef = useRef('');
   const [ghost, setGhost] = useState<GhostState | null>(null);
@@ -542,6 +544,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       abortInFlight();
       hideGhostInternal();
       lastContextRef.current = null;
+      lastSelectionContextRef.current = null;
       callbacksRef.current.onAiStatus({ status: 'idle' });
       const v = vditorRef.current;
       if (v) v.setValue(value, clearStack);
@@ -590,8 +593,23 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, []);
 
+  useEffect(() => {
+    const handleSelectionChange = () => {
+      if (!readyRef.current) return;
+      const context = getContext();
+      if (context) lastSelectionContextRef.current = context;
+    };
+    document.addEventListener('selectionchange', handleSelectionChange);
+    return () => document.removeEventListener('selectionchange', handleSelectionChange);
+  }, [getContext]);
+
   const getPreviewContext = useCallback(
     () => lastContextRef.current ?? getContext(),
+    [getContext]
+  );
+
+  const getInstructionContext = useCallback(
+    () => lastSelectionContextRef.current ?? getContext(),
     [getContext]
   );
 
@@ -604,10 +622,19 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       focus,
       getContext,
       getPreviewContext,
+      getInstructionContext,
       triggerCompletion,
       scrollToHeading,
     }),
-    [focus, getContext, getPreviewContext, scrollToHeading, setValue, triggerCompletion]
+    [
+      focus,
+      getContext,
+      getInstructionContext,
+      getPreviewContext,
+      scrollToHeading,
+      setValue,
+      triggerCompletion,
+    ]
   );
 
   useEffect(() => {
@@ -729,6 +756,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       hideGhostInternal();
       composingRef.current = false;
       lastContextRef.current = null;
+      lastSelectionContextRef.current = null;
       if (outlineTimerRef.current !== null) {
         window.clearTimeout(outlineTimerRef.current);
         outlineTimerRef.current = null;

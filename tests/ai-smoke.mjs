@@ -148,6 +148,30 @@ async function setCaretAtEnd() {
   });
 }
 
+async function selectTextInEditor(needle) {
+  await page.evaluate((text) => {
+    const root = document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset');
+    if (!root) throw new Error('editor root not found');
+    root.focus();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const index = (node.nodeValue || '').indexOf(text);
+      if (index >= 0) {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + text.length);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        return;
+      }
+    }
+    throw new Error(`text not found in editor: ${text}`);
+  }, needle);
+  await new Promise((resolve) => setTimeout(resolve, 200));
+}
+
 try {
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 });
   await page.waitForSelector('.app', { timeout: 20000 });
@@ -407,6 +431,87 @@ try {
     researchTitle
   );
   console.log('web research prompt, tools, sources and acceptance verified');
+
+  // Free-form instruction composer: send a requirement, check selection context, and adopt the result.
+  await selectTextInEditor('把注意力留给文字。');
+  await page.click('.ai-composer-input');
+  await page.type('.ai-composer-input', '在选中的句子后面补充一句话');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll('.ai-suggestion-source')).some(
+        (node) => (node.textContent || '').trim() === '自由指令'
+      ),
+    { timeout: 25000 }
+  );
+  const instructionRequests = await (await fetch(`${mockUrl}/requests`)).json();
+  const instructionRequest = [...instructionRequests].reverse().find((entry) => {
+    const system = (entry?.body?.messages || []).find((message) => message.role === 'system');
+    return system && system.content.includes('当前任务：自由指令');
+  });
+  if (!instructionRequest) throw new Error('instruction request was not sent');
+  const instructionSystem =
+    instructionRequest.body.messages.find((message) => message.role === 'system')?.content || '';
+  if (!instructionSystem.includes('在选中的句子后面补充一句话')) {
+    throw new Error('instruction request did not include the user requirement');
+  }
+  if (!instructionSystem.includes('把注意力留给文字。')) {
+    throw new Error('instruction request did not include the selected text');
+  }
+  if (instructionRequest.body.model !== 'deepseek-chat') {
+    throw new Error('local instruction should use the chat model');
+  }
+  if (
+    Array.isArray(instructionRequest.body.tools) &&
+    instructionRequest.body.tools.some((tool) => tool && tool.type === 'deepseek_web_search')
+  ) {
+    throw new Error('offline instruction unexpectedly enabled web search');
+  }
+  const instructionUser = instructionRequest.body.messages.find((message) => message.role === 'user');
+  if (!instructionUser?.content.includes('欢迎使用 inkstone')) {
+    throw new Error('instruction request did not include the document');
+  }
+  const instructionCard = await page.evaluateHandle(() =>
+    Array.from(document.querySelectorAll('.ai-suggestion')).find(
+      (card) => (card.querySelector('.ai-suggestion-source')?.textContent || '').trim() === '自由指令'
+    )
+  );
+  const instructionElement = instructionCard.asElement();
+  if (!instructionElement) throw new Error('instruction suggestion card not found');
+  const requestLine = await instructionElement.$eval(
+    '.ai-suggestion-request',
+    (node) => node.textContent || ''
+  );
+  if (!requestLine.includes('在选中的句子后面补充一句话')) {
+    throw new Error('instruction request was not shown on the card');
+  }
+  const instructionTitle = await instructionElement.$eval(
+    '.ai-suggestion-title',
+    (node) => node.textContent || ''
+  );
+  if (!instructionTitle.includes('补充收束')) {
+    throw new Error('instruction suggestion title was not shown');
+  }
+  await shot('15-ai-instruction.png');
+  const instructionAccept = await instructionElement.$('.ai-suggestion-accept');
+  if (!instructionAccept) throw new Error('instruction accept button not found');
+  await instructionAccept.click();
+  await page.waitForFunction(
+    () =>
+      (document.querySelector('.inkstone-editor .vditor-ir > .vditor-reset')?.textContent || '').includes(
+        '这是按你的要求补充的一句话。'
+      ),
+    { timeout: 8000 }
+  );
+  await page.waitForFunction(
+    (title) =>
+      !Array.from(document.querySelectorAll('.ai-suggestion-title')).some(
+        (node) => (node.textContent || '').includes(title)
+      ),
+    { timeout: 5000 },
+    instructionTitle
+  );
+  console.log('free-form instruction selection, request, card and acceptance verified');
 
   // Meta-settings: let the AI generate a complete mode from a description.
   await page.click('button[title="设置"]');

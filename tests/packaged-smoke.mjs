@@ -3,6 +3,7 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const debugUrl = process.env.ELECTRON_DEBUG_URL || 'http://127.0.0.1:9223';
+const appUrl = process.env.INKSTONE_URL || 'http://127.0.0.1:17580';
 const shotsDir = process.env.INKSTONE_SHOTS || path.join(process.cwd(), 'shots');
 fs.mkdirSync(shotsDir, { recursive: true });
 
@@ -14,7 +15,7 @@ try {
   browser.on('disconnected', () => console.log('electron disconnected'));
 
   const pages = await browser.pages();
-  page = pages.find((item) => item.url().startsWith('http://127.0.0.1:17580')) || pages[0];
+  page = pages.find((item) => item.url().startsWith(appUrl)) || pages[0];
   if (!page) throw new Error('no Electron page found');
   console.log('page:', page.url());
 

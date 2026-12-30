@@ -85,7 +85,9 @@ try {
     'utf8'
   );
 
-  const outputDir = path.join(root, 'release');
+  const outputDir = process.env.INKSTONE_RELEASE_DIR
+    ? path.resolve(process.env.INKSTONE_RELEASE_DIR)
+    : path.join(root, 'release');
   const options = {
     dir: stageDir,
     name: 'inkstone',

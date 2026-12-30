@@ -54,7 +54,23 @@ const server = http.createServer(async (req, res) => {
         Array.isArray(body.tools) &&
           body.tools.some((tool) => tool && tool.type === 'deepseek_web_search')
       );
-      const taskContent = isWebTask
+      const isInstruction = serialized.includes('当前任务：自由指令');
+      const taskContent = isInstruction && !isWebTask
+        ? JSON.stringify({
+            summary: '已按你的要求补充了一句话。',
+            items: [
+              {
+                title: '补充收束',
+                severity: 'medium',
+                quote: '把注意力留给文字。',
+                detail: '按要求在段落后补一句。',
+                replacement:
+                  '把注意力留给文字。\n\n这是按你的要求补充的一句话。',
+              },
+            ],
+            questions: [],
+          })
+        : isWebTask
         ? JSON.stringify({
             summary: '联网核对显示，示例资料与正文的本地优先定位一致。',
             items: [

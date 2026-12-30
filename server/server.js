@@ -469,6 +469,61 @@ async function startInkStoneServer(options = {}) {
       return;
     }
 
+    if (method === 'POST' && pathname === '/api/ai/instruction') {
+      const body = await readJson(req);
+      const instruction = typeof body.instruction === 'string' ? body.instruction.trim() : '';
+      if (!instruction) {
+        throw new HttpError('请先输入你的要求', 400, 'missing_instruction');
+      }
+      if (typeof body.content !== 'string' || !body.content.trim()) {
+        throw new HttpError('先写一点正文，再让 AI 补充或修改', 400, 'empty_document');
+      }
+      const instructionId =
+        typeof body.instructionId === 'string' &&
+        /^instruction-[A-Za-z0-9_-]{1,120}$/.test(body.instructionId)
+          ? body.instructionId
+          : `instruction-${Date.now()}`;
+      const settingsAi = state.settings.ai;
+      const modes = Array.isArray(settingsAi.modes) ? settingsAi.modes : [];
+      const mode = modes.find((item) => item.id === settingsAi.activeModeId) || modes[0];
+      const task = {
+        id: instructionId,
+        name: '自由指令',
+        description: instruction.slice(0, 240),
+        prompt: ai.buildInstructionPrompt({
+          instruction,
+          selection: typeof body.selection === 'string' ? body.selection : '',
+          before: typeof body.before === 'string' ? body.before : '',
+          after: typeof body.after === 'string' ? body.after : '',
+        }),
+        enabled: true,
+        auto: false,
+        webSearch: Boolean(body.webSearch),
+        apply: true,
+      };
+      const controller = new AbortController();
+      const onClose = () => {
+        if (!res.writableEnded) controller.abort();
+      };
+      res.on('close', onClose);
+      try {
+        const result = await ai.runTask({
+          ai: effectiveAi(settingsAi),
+          task,
+          modeName: mode ? mode.name : '',
+          modeDescription: mode ? mode.description : '',
+          apiKey: getApiKey(state),
+          document: body.content,
+          title: typeof body.title === 'string' ? body.title : '',
+          signal: controller.signal,
+        });
+        sendJson(res, 200, result);
+      } finally {
+        res.removeListener('close', onClose);
+      }
+      return;
+    }
+
     if (method === 'POST' && pathname === '/api/ai/generate-mode') {
       const body = await readJson(req);
       const description = typeof body.description === 'string' ? body.description.trim() : '';
