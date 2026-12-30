@@ -76,6 +76,16 @@ pnpm start
 
 浏览器模式与桌面模式共享同一个工作区和 `%APPDATA%\inkstone\config.json`。由桌面程序提供页面时，文件对话框会借用桌面窗口；用独立 `pnpm start` 启动时没有系统文件对话框，因此「打开文件 / 打开文件夹 / 另存为」会改用路径输入框。其余功能一致。服务只监听 `127.0.0.1`，不会暴露到局域网。
 
+## 网页版（VM）
+
+也部署了长期在线的网页版：**https://ink.shaomai.work**。
+
+- 登录保护：和 `vm.shaomai.work`、`board.shaomai.work` 共用 `.shaomai.work` 的 `dsg-session` 登录门。未登录访问会先看到验证页；如果提示批准，按平时使用 VM 登录的方式操作。
+- 运行方式：VM 上的 `inkstone-web.service`，服务只监听 `127.0.0.1:17580`；公网请求经 Cloudflare Tunnel → 登录门 `8081` → 本机 inkstone，不直接暴露端口。
+- 工作区和配置：`/home/ubuntu/inkstone-web/workspace`、`/home/ubuntu/inkstone-web/data/config.json`。**它和 MAO 的 `文档\inkstone` 是两套独立目录，不会自动同步；网页版的修改保存在 VM。**
+- 反向代理时用 `INKSTONE_ALLOWED_ORIGINS=https://ink.shaomai.work` 允许公网 Origin；本地 localhost 与 API token 校验仍然保留。服务不要改绑 `0.0.0.0`。
+- 部署单元见 [deploy/inkstone-web.service](deploy/inkstone-web.service)，运维笔记见 [deploy/README.md](deploy/README.md)。
+
 ## 配置 AI
 
 1. 启动 inkstone，点击右上角齿轮，进入 **AI**。
@@ -220,7 +230,7 @@ pnpm install
 pnpm build          # 同步 Vditor 静态资源并构建前端
 pnpm start          # 仅浏览器模式，默认 http://127.0.0.1:17580/
 pnpm desktop        # 启动 Electron 桌面壳
-pnpm test           # 24 个 Node 内置测试：AI 代理、通用任务/检查/资料解析、自由指令提示词、模式与任务迁移、文件 API
+pnpm test           # 25 个 Node 内置测试：AI 代理、通用任务/检查/资料解析、自由指令提示词、模式与任务迁移、文件 API、公网 Origin 鉴权
 pnpm package        # 重新构建并打包 Windows 桌面程序到 release/
 ```
 

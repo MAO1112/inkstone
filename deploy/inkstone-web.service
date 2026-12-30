@@ -1,0 +1,21 @@
+[Unit]
+Description=inkstone web editor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/inkstone-web
+Environment=NODE_ENV=production
+Environment=INKSTONE_ALLOWED_ORIGINS=https://ink.shaomai.work
+ExecStart=/home/ubuntu/.local/node/bin/node /home/ubuntu/inkstone-web/server/cli.js --host 127.0.0.1 --port 17580 --data-dir /home/ubuntu/inkstone-web/data --workspace /home/ubuntu/inkstone-web/workspace
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

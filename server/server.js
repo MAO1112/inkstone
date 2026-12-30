@@ -169,14 +169,18 @@ function effectiveAi(settingsAi) {
   };
 }
 
-function authAllowed(req, token, runtimePort) {
+function authAllowed(req, token, runtimePort, allowedOrigins) {
   const provided = req.headers['x-inkstone-token'];
   if (typeof provided !== 'string' || provided.length !== token.length || !crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(token))) {
     return false;
   }
   const origin = req.headers.origin;
   if (!origin) return true;
-  return origin === `http://127.0.0.1:${runtimePort}` || origin === `http://localhost:${runtimePort}`;
+  return (
+    origin === `http://127.0.0.1:${runtimePort}` ||
+    origin === `http://localhost:${runtimePort}` ||
+    allowedOrigins.has(origin)
+  );
 }
 
 async function startInkStoneServer(options = {}) {
@@ -189,6 +193,14 @@ async function startInkStoneServer(options = {}) {
     dataDir: options.dataDir,
     defaultWorkspace: options.defaultWorkspace,
   });
+  const allowedOrigins = new Set(
+    [
+      ...(Array.isArray(options.allowedOrigins) ? options.allowedOrigins : []),
+      ...String(options.allowedOriginsEnv ?? process.env.INKSTONE_ALLOWED_ORIGINS ?? '').split(','),
+    ]
+      .map((origin) => String(origin).trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  );
   const token = crypto.randomBytes(24).toString('hex');
   let runtimePort = requestedPort;
 
@@ -222,7 +234,7 @@ async function startInkStoneServer(options = {}) {
   }
 
   async function handleApi(req, res, url) {
-    if (!authAllowed(req, token, runtimePort)) {
+    if (!authAllowed(req, token, runtimePort, allowedOrigins)) {
       throw new HttpError('Unauthorized', 401, 'unauthorized');
     }
 
