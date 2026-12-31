@@ -84,6 +84,7 @@ pnpm start
 - 运行方式：VM 上的 `inkstone-web.service`，服务只监听 `127.0.0.1:17580`；公网请求经 Cloudflare Tunnel → 登录门 `8081` → 本机 inkstone，不直接暴露端口。
 - 工作区和配置：`/home/ubuntu/inkstone-web/workspace` 是指向 `/home/ubuntu/dsh-sync/inkstone-docs` 的软链，通过 VM 端每 60 秒运行的 `dsh-online-sync.timer` 与本机 `文档\inkstone` 双向同步（由 VM 发起，MAO 没有定时任务）。MAO 离线时网页版继续用上次同步的副本，上线后下一轮追平；同一文件在两端同时改会走 Git 的冲突保护，不会静默覆盖。网页版的 `data/config.json`（AI 模式与 Key）独立，不参与同步。如果用网页版时没看到新同步的文件，点一下侧栏的刷新。
 - 反向代理时用 `INKSTONE_ALLOWED_ORIGINS=https://ink.shaomai.work` 允许公网 Origin；本地 localhost 与 API token 校验仍然保留。服务不要改绑 `0.0.0.0`。
+- 本文档（项目的设计与功能说明）也通过 VM 发起的 `dsh-sync` 同步到 VM 的 `/home/ubuntu/inkstone-design/README.md`；VM 侧可直接修改，改动会在下一轮同步回本机项目的 `README.md`，本机对项目 README 的修改也会同步到 VM。
 - 部署单元见 [deploy/inkstone-web.service](deploy/inkstone-web.service)，运维笔记见 [deploy/README.md](deploy/README.md)。
 
 ## 配置 AI
